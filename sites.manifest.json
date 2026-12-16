@@ -1,0 +1,10 @@
+{
+  "entrypoint": "server/index.js",
+  "compatibilityDate": "2026-01-01",
+  "modules": [
+    { "name": "server/index.js", "type": "esm", "path": "server/index.js" },
+    { "name": "server/pack.js", "type": "esm", "path": "server/pack.js" }
+  ],
+  "assetsDirectory": "dist",
+  "spa": true
+}

@@ -1,0 +1,13 @@
+{
+  "name": "krillion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "dev": "wrangler dev --port 3000 --ip 0.0.0.0",
+    "start": "wrangler dev --port 3000 --ip 0.0.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
