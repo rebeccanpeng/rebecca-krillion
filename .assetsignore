@@ -11,4 +11,6 @@ package-lock.json
 wrangler.toml
 sites.json
 sites.manifest.json
+vercel.json
+.vercel
 README.md
