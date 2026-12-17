@@ -211,6 +211,10 @@ async function loadPack(env) {
   };
 }
 
+function percentageOf(score, maxScore) {
+  return maxScore > 0 ? Math.round((score / maxScore) * 1000) / 10 : 0;
+}
+
 async function listRuns(env) {
   const db = env.DB;
   const [runs, answers] = await db.batch([
@@ -239,6 +243,7 @@ async function listRuns(env) {
     score: r.score,
     depth: r.score * 10,
     maxScore: r.max_score,
+    percentage: percentageOf(r.score, r.max_score),
     correctCount: r.correct_count,
     questionCount: r.question_count,
     createdAt: r.created_at,
@@ -417,14 +422,14 @@ async function handleSaveRun(request, env) {
       )
     );
   }
-  return json({ id: runId, name, score, maxScore, correctCount, questionCount: pack.questions.length, depth: score * 10, createdAt });
+  return json({ id: runId, name, score, maxScore, percentage: percentageOf(score, maxScore), correctCount, questionCount: pack.questions.length, depth: score * 10, createdAt });
 }
 
 async function leaderboard(env) {
   const db = env.DB;
   const [best, count] = await db.batch([
     db.prepare(
-      'SELECT id, player_name, score, max_score, correct_count, question_count, created_at FROM (SELECT r.*, ROW_NUMBER() OVER (PARTITION BY r.player_name ORDER BY r.score DESC, r.created_at ASC, r.id ASC) AS rn FROM runs r) WHERE rn = 1 ORDER BY score DESC, created_at ASC, id ASC LIMIT 50'
+      'SELECT id, player_name, score, max_score, correct_count, question_count, created_at, CASE WHEN max_score > 0 THEN score * 100.0 / max_score ELSE 0 END AS percentage FROM (SELECT r.*, ROW_NUMBER() OVER (PARTITION BY r.player_name ORDER BY CASE WHEN r.max_score > 0 THEN r.score * 1.0 / r.max_score ELSE 0 END DESC, r.score DESC, r.created_at ASC, r.id ASC) AS rn FROM runs r) WHERE rn = 1 ORDER BY percentage DESC, score DESC, created_at ASC, id ASC LIMIT 50'
     ),
     db.prepare('SELECT COUNT(DISTINCT player_name) AS n FROM runs')
   ]);
@@ -437,6 +442,7 @@ async function leaderboard(env) {
       score: r.score,
       depth: r.score * 10,
       maxScore: r.max_score,
+      percentage: percentageOf(r.score, r.max_score),
       correctCount: r.correct_count,
       questionCount: r.question_count,
       createdAt: r.created_at
